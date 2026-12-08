@@ -198,15 +198,8 @@ const currencySymbols: Record<string, string> = {
   // true when the customer chose Stockpile and the store allows it
   const stockpileMode = cartMode === 'stockpile' && !!stockpileInfo?.isEnabled;
 
-  const formatPrice = (nairaAmount: number) => {
-  const rate = exchangeRates[currency] ?? 1;
-  const converted = nairaAmount * rate;
-  const symbol = currencySymbols[currency] ?? '₦';
-  return `${symbol}${converted.toLocaleString(undefined, {
-    minimumFractionDigits: currency === 'NGN' ? 0 : 2,
-    maximumFractionDigits: currency === 'NGN' ? 0 : 2,
-  })}`;
-};
+    const formatPrice = (amount: number) =>
+    `₦${amount.toLocaleString()}`;
 
   useEffect(() => {
     fetchStore();
@@ -787,6 +780,7 @@ const currencySymbols: Record<string, string> = {
         logo: store?.logoUrl ?? '',
       },
       callback: function (response: any) {
+        (window as any).closePaymentModal?.();
         console.log('Flutterwave callback', response);
         if (finished) return;
         if (!flutterwavePaid(response)) {
@@ -1040,6 +1034,7 @@ const currencySymbols: Record<string, string> = {
         logo: store?.logoUrl ?? '',
       },
       callback: function (response: any) {
+                  (window as any).closePaymentModal?.();
         console.log('Flutterwave callback', response);
         if (finished) return;
         if (!flutterwavePaid(response)) {
@@ -1059,13 +1054,41 @@ const currencySymbols: Record<string, string> = {
   };
 
   // ── WhatsApp Checkout ──────────────────────────────────
- const checkoutViaWhatsApp = () => {
-  clearAbandonedCart();
+   const checkoutViaWhatsApp = async () => {
     if (!store?.whatsAppNumber) {
       toast.error('Store WhatsApp not available');
       return;
     }
+    if (!isCheckoutReady) {
+      toast.error('Please fill in yAour details and choose your delivery option first');
+      return;
+    }
 
+    // Open the new tab straight away, so the browser does not block it
+    const win = window.open('', '_blank');
+
+    // 1. Save the order first, so the merchant sees it in the Orders page
+    let orderNumber = '';
+    let serverTotal = cartTotal;
+    try {
+      const res = await axios.post(`${API}/api/v1/orders/${slug}`, {
+        ...buildOrderBody(),
+        paymentMethod: 5,          // 5 = WhatsApp
+        paymentReference: null,
+      });
+      const d = res.data?.data;
+      orderNumber = d?.orderNumber ?? '';
+      if (d?.total) serverTotal = d.total;
+    } catch (err: any) {
+      win?.close();
+      toast.error(
+        err?.response?.data?.message ||
+        'Could not place your order. Please try again.'
+      );
+      return;
+    }
+
+    // 2. Build the message with the real order number
     const items = cart.map(item =>
       `• ${item.product.name} x${item.quantity} = ₦${
         (item.product.price * item.quantity).toLocaleString()
@@ -1073,32 +1096,35 @@ const currencySymbols: Record<string, string> = {
     ).join('\n');
 
     const couponLine = couponApplied
-      ? `\nCoupon (${couponApplied.code}): -₦${
-          couponApplied.discountAmount.toLocaleString()
-        }`
+      ? `\nCoupon (${couponApplied.code}): -₦${couponApplied.discountAmount.toLocaleString()}`
       : '';
-
     const shippingLine = shippingEstimate
-      ? `\nShipping (${shippingEstimate.zoneName}): ₦${
-          shippingEstimate.fee.toLocaleString()
-        }`
+      ? `\nShipping (${shippingEstimate.zoneName}): ₦${shippingEstimate.fee.toLocaleString()}`
       : '';
 
     const message = encodeURIComponent(
-      `Hi! I want to order from *${store.name}*:\n\n` +
-      `${items}${couponLine}${shippingLine}\n\n` +
-      `*Total: ₦${cartTotal.toLocaleString()}*\n\n` +
+      `Hi! I want to order from *${store.name}*\n` +
+      (orderNumber ? `*Order number: ${orderNumber}*\n` : '') +
+      `\n${items}${couponLine}${shippingLine}\n\n` +
+      `*Total: ₦${serverTotal.toLocaleString()}*\n\n` +
+      `Name: ${customerInfo.name}\n` +
+      `Phone: ${customerInfo.phone}\n\n` +
       `Please confirm my order. Thank you! 🛍️`
     );
 
     const phone = store.whatsAppNumber
       .replace(/\D/g, '').replace(/^0/, '234');
+    const url = `https://wa.me/${phone}?text=${message}`;
 
-    window.open(
-      `https://wa.me/${phone}?text=${message}`, '_blank'
-    );
+    // 3. Clear the cart and open WhatsApp
+    clearAbandonedCart();
+    setCart([]);
+    setCouponApplied(null);
+    setShowCart(false);
+    toast.success(`Order ${orderNumber} placed. Send the WhatsApp message to confirm.`);
 
-    
+    if (win) win.location.href = url;
+    else window.location.href = url;
   };
 
   if (loading) {
@@ -1186,21 +1212,7 @@ const currencySymbols: Record<string, string> = {
                       📸 IG
                     </a>
                   )}
-                  <div className="flex items-center gap-1 ml-2">
-  <select
-    value={currency}
-    onChange={(e) => setCurrency(e.target.value)}
-    className="text-xs border border-gray-200 rounded-lg
-      px-2 py-1 bg-white text-gray-600
-      focus:outline-none focus:ring-2
-      focus:ring-purple-500 cursor-pointer">
-    <option value="NGN">🇳🇬 NGN</option>
-    <option value="USD">🇺🇸 USD</option>
-    <option value="GBP">🇬🇧 GBP</option>
-    <option value="EUR">🇪🇺 EUR</option>
-    <option value="GHS">🇬🇭 GHS</option>
-  </select>
-</div>
+        
                 </div>
               </div>
             </div>
@@ -1490,8 +1502,7 @@ const currencySymbols: Record<string, string> = {
                       {product.compareAtPrice && (
                         <p className="text-xs text-gray-400
                           line-through">
-                          ₦{product.compareAtPrice
-                            .toLocaleString()}
+                          {formatPrice(product.compareAtPrice)}
                         </p>
                       )}
                     </div>
@@ -1931,9 +1942,7 @@ const currencySymbols: Record<string, string> = {
                         {formatPrice(cartSubtotal)}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-400">
-                      Shipping and discounts are worked out on the next screen. Other currencies are approximate. You are charged in Naira (₦).
-                    </p>
+                    Shipping and discounts are worked out on the next screen.
 
                     {stockpileInfo?.isEnabled && (
                       <div className="grid grid-cols-2 gap-2">

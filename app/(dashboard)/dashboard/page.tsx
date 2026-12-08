@@ -46,8 +46,8 @@ export default function DashboardPage() {
   const stats = [
     {
       label: 'Total Revenue',
-      value: `N${(data?.totalRevenue ?? 0).toLocaleString()}`,
-      sub: `N${(data?.monthRevenue ?? 0).toLocaleString()} this month`,
+      value: `₦${(data?.totalRevenue ?? 0).toLocaleString()}`,
+      sub: `₦${(data?.monthRevenue ?? 0).toLocaleString()} this month`,
       icon: TrendingUp,
       color: 'text-purple-600',
       bg: 'bg-purple-100',
@@ -181,7 +181,7 @@ export default function DashboardPage() {
               <p className="text-sm text-gray-400">Last 6 months</p>
             </div>
             <p className="text-xl font-bold text-purple-600">
-              N{(data?.monthRevenue ?? 0).toLocaleString()}
+              ₦{(data?.monthRevenue ?? 0).toLocaleString()}
               <span className="text-sm font-normal text-gray-400 ml-1">This month</span>
             </p>
           </div>
@@ -195,8 +195,8 @@ export default function DashboardPage() {
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
               <XAxis dataKey="month" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
-              <YAxis tick={{ fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={(v) => `N${(v / 1000).toFixed(0)}k`} />
-              <Tooltip formatter={(v: number) => [`N${v.toLocaleString()}`, 'Revenue']} />
+              <YAxis tick={{ fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={(v) => `₦${(v / 1000).toFixed(0)}k`} />
+              <Tooltip formatter={(v: number) => [`₦${v.toLocaleString()}`, 'Revenue']} />
               <Area type="monotone" dataKey="revenue" stroke="#7c3aed" strokeWidth={2} fill="url(#revenueGrad)" />
             </AreaChart>
           </ResponsiveContainer>
@@ -220,7 +220,7 @@ export default function DashboardPage() {
                   <p className="text-xs text-gray-400">{order.orderNumber}</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-gray-900 text-sm">N{order.total?.toLocaleString()}</p>
+                  <p className="font-bold text-gray-900 text-sm">₦{order.total?.toLocaleString()}</p>
                   <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                     order.status === 'Delivered' ? 'bg-green-100 text-green-600' :
                     order.status === 'Pending' ? 'bg-amber-100 text-amber-600' :

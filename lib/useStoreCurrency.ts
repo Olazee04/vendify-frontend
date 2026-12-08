@@ -1,20 +1,12 @@
-'use client';
-import { useEffect, useState } from 'react';
-import api from '@/lib/api';
-import { formatMoney, formatCompact } from '@/lib/currency';
-
 export function useStoreCurrency() {
-  const [currency, setCurrency] = useState('NGN');
-
-  useEffect(() => {
-    api.get('/stores/my-store')
-      .then((res) => setCurrency(res.data.data?.currency ?? 'NGN'))
-      .catch(() => {});
-  }, []);
-
   return {
-    currency,
-    fmt: (n: number) => formatMoney(n, currency),
-    fmtCompact: (n: number) => formatCompact(n, currency),
+    currency: 'NGN',
+    fmt: (n: number) => `₦${n.toLocaleString()}`,
+    fmtCompact: (n: number) =>
+      n >= 1_000_000
+        ? `₦${(n / 1_000_000).toFixed(1)}M`
+        : n >= 1_000
+          ? `₦${(n / 1_000).toFixed(1)}k`
+          : `₦${n.toLocaleString()}`,
   };
 }

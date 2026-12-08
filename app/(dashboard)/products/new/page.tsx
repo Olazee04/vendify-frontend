@@ -135,7 +135,17 @@ export default function NewProductPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+            <form
+        onSubmit={handleSubmit}
+        onKeyDown={(e) => {
+          const t = e.target as HTMLElement;
+          if (e.key === 'Enter' && t.tagName === 'INPUT') e.preventDefault();
+        }}
+        onWheel={(e) => {
+          const t = e.target as HTMLElement;
+          if (t instanceof HTMLInputElement && t.type === 'number') t.blur();
+        }}
+        className="space-y-6">
 {/* AI Generator — add before the images section */}
 <div className=" bg-linear-to-r from-purple-50 to-indigo-50
   rounded-2xl border border-purple-100 p-5">

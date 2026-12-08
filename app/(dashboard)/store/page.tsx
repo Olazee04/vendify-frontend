@@ -45,7 +45,7 @@ export default function StorePage() {
         facebookPageUrl: s.facebookPageUrl ?? '',
         twitterHandle: s.twitterHandle ?? '',
         supportEmail: s.supportEmail ?? '',
-        currency: s.currency ?? 'NGN',
+        currency: 'NGN',
       });
     } catch {
       toast.error('Failed to load store');
@@ -184,7 +184,7 @@ export default function StorePage() {
             <div className="gap-4 text-center hidden sm:flex">
               <div><p className="text-lg font-bold text-gray-900">{store.stats?.totalProducts ?? 0}</p><p className="text-xs text-gray-400">Products</p></div>
               <div><p className="text-lg font-bold text-gray-900">{store.stats?.totalOrders ?? 0}</p><p className="text-xs text-gray-400">Orders</p></div>
-              <div><p className="text-lg font-bold text-purple-600">N{(store.stats?.totalRevenue ?? 0).toLocaleString()}</p><p className="text-xs text-gray-400">Revenue</p></div>
+              <div><p className="text-lg font-bold text-purple-600">₦{(store.stats?.totalRevenue ?? 0).toLocaleString()}</p><p className="text-xs text-gray-400">Revenue</p></div>
             </div>
           </div>
         </div>
@@ -223,21 +223,7 @@ export default function StorePage() {
               <input type="email" value={form.supportEmail} onChange={(e) => setForm({ ...form, supportEmail: e.target.value })}
                 className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-gray-900" placeholder="support@yourstore.com" />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Currency</label>
-              <select value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-gray-900 bg-white">
-                <option value="NGN">Nigerian Naira (NGN)</option>
-                <option value="USD">US Dollar (USD)</option>
-                <option value="GBP">British Pound (GBP)</option>
-                <option value="EUR">Euro (EUR)</option>
-                <option value="GHS">Ghana Cedis (GHS)</option>
-                              <p className="text-xs text-gray-400 mt-1.5">
-                Display only. Other currencies are approximate, and customers
-                are always charged in Naira (₦).
-              </p>
-              </select>
-            </div>
+          
           </div>
         )}
 

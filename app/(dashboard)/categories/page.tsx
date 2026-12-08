@@ -243,7 +243,7 @@ export default function CategoriesPage() {
 
               {/* Icon */}
               <div className="w-10 h-10 bg-purple-100 rounded-xl
-                flex items-center justify-center flex-shrink-0">
+                flex items-center justify-center shrink-0">
                 <Tag size={16} className="text-purple-600" />
               </div>
 
